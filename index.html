@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Frases prontas em inglês para Hosts da Revo receberem e acompanharem passageiros, com tradução e pronúncia aproximada.">
+  <meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1721" media="(prefers-color-scheme: dark)">
+  <title>Cartões de Host</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1721'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='34' fill='%23d3ac5e'%3ER%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+/* Layout: lista de cartões por categoria, com filtro fixo no topo; toque no cartão abre a frase em tela cheia para mostrar ao passageiro. */
+:root {
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --ink: #14212e;
+  --muted: #55657a;
+  --line: #d5dce4;
+  --accent: #1d5f8c;
+  --accent-soft: #dce9f3;
+  --brass: #8d6a22;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --font-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1721;
+    --surface: #16232f;
+    --ink: #e9eef3;
+    --muted: #9fb0c2;
+    --line: #27394a;
+    --accent: #7db8e2;
+    --accent-soft: #1c3347;
+    --brass: #d3ac5e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1721;
+  --surface: #16232f;
+  --ink: #e9eef3;
+  --muted: #9fb0c2;
+  --line: #27394a;
+  --accent: #7db8e2;
+  --accent-soft: #1c3347;
+  --brass: #d3ac5e;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: max(48px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 10;
+}
+.wrap { max-width: 880px; margin: 0 auto; }
+
+header { padding-block: 28px 8px; }
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(28px, 7vw, 40px);
+  line-height: 1.1;
+  margin: 6px 0 8px;
+  text-wrap: balance;
+}
+.lead { color: var(--muted); margin: 0; max-width: 56ch; }
+
+.tip {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: var(--accent-soft);
+  border-radius: 10px;
+  font-size: 14px;
+  max-width: 62ch;
+}
+.tip b { font-weight: 600; }
+
+nav {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+  background: var(--bg);
+  padding-block: 12px;
+  margin-top: 8px;
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  min-width: 0;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+:root[data-theme="dark"] .chip[aria-pressed="true"] { color: #0e1721; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chip[aria-pressed="true"] { color: #0e1721; }
+}
+.chip:focus-visible, .card:focus-visible, .close:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+section { margin-top: 22px; }
+section h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 2px;
+}
+section .hint { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+.card {
+  min-width: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+}
+.card:active { background: var(--accent-soft); }
+.en {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+.pt { color: var(--muted); font-size: 15px; }
+.ph { font-size: 14px; font-style: italic; color: var(--accent); }
+.ph::before {
+  content: "Fale assim: ";
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+.slot {
+  background: var(--accent-soft);
+  border-radius: 5px;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+footer { margin-top: 32px; color: var(--muted); font-size: 13px; max-width: 62ch; }
+
+/* tela cheia para mostrar ao passageiro */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding-block: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+  overflow-y: auto;
+}
+.overlay .big {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(30px, 8vw, 56px);
+  line-height: 1.15;
+  text-wrap: balance;
+  max-width: 20ch;
+}
+.overlay .bigpt { color: var(--muted); font-size: clamp(17px, 4vw, 22px); }
+.overlay .bigph { color: var(--accent); font-style: italic; font-size: 16px; }
+.close {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top, 0px));
+  right: max(14px, env(safe-area-inset-right, 0px));
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.closehint { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">Revo · Atendimento de Host</div>
+      <h1>Cartões de Host</h1>
+      <p class="lead">Frases prontas em inglês para receber e acompanhar passageiros como Host, com tradução e pronúncia aproximada. Toque num cartão para abri-lo em tela cheia e mostrar ao passageiro.</p>
+      <div class="tip"><b>Tratamento:</b> use <i>sir</i> (sér) para homens e <i>madam</i> (mé-dam) para mulheres. Onde aparecer <span class="slot">[assim]</span>, troque pelo dado real.</div>
+    </header>
+
+    <nav aria-label="Categorias">
+      <div class="chips" id="chips"></div>
+    </nav>
+
+    <main id="list"></main>
+
+    <footer>A pronúncia é uma aproximação para falantes de português. Falar devagar e com calma passa mais confiança do que falar rápido.</footer>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Frase em tela cheia" hidden>
+    <button class="close" id="close" type="button">Fechar</button>
+    <div class="big" id="bigEn"></div>
+    <div class="bigpt" id="bigPt"></div>
+    <div class="bigph" id="bigPh"></div>
+    <div class="closehint">Toque em Fechar para voltar à lista.</div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      {
+        id: "boas-vindas",
+        title: "Boas-vindas",
+        hint: "Primeiro contato no lounge, heliponto ou aeroporto.",
+        items: [
+          {
+            en: "Good morning, sir. Welcome to Revo.",
+            pt: "Bom dia, senhor. Bem-vindo à Revo.",
+            ph: "gud mór-nin, sér. uél-cam tu rê-vo"
+          },
+          {
+            en: "Good afternoon, madam. Welcome to Revo.",
+            pt: "Boa tarde, senhora. Bem-vinda à Revo.",
+            ph: "gud áf-ter-nún, mé-dam. uél-cam tu rê-vo"
+          },
+          {
+            en: "Good evening. Welcome to our lounge.",
+            pt: "Boa noite. Bem-vindo ao nosso lounge.",
+            ph: "gud ív-nin. uél-cam tu áuer láunj"
+          },
+          {
+            en: "My name is [your name]. I will be your host today.",
+            pt: "Meu nome é [seu nome]. Serei seu host hoje.",
+            ph: "mai neim iz [seu nome]. ai uíl bi iór rôust tu-dêi"
+          },
+          {
+            en: "Are you Mr. [surname]?",
+            pt: "O senhor é o Sr. [sobrenome]?",
+            ph: "ár iú mís-ter [sobrenome]"
+          },
+          {
+            en: "Are you Ms. [surname]?",
+            pt: "A senhora é a Sra. [sobrenome]?",
+            ph: "ár iú miz [sobrenome]"
+          },
+          {
+            en: "Welcome back to Revo. It is great to see you again.",
+            pt: "Bem-vindo de volta à Revo. É ótimo vê-lo novamente.",
+            ph: "uél-cam bék tu rê-vo. it iz grêit tu si iú a-guén"
+          }
+        ]
+      },
+      {
+        id: "checkin",
+        title: "Check-in",
+        hint: "Confirmação de reserva, documentos e bagagem.",
+        items: [
+          {
+            en: "May I see your passport or ID, please?",
+            pt: "Posso ver seu passaporte ou documento, por favor?",
+            ph: "mêi ai si iór pás-port ór ai-dí, plíz"
+          },
+          {
+            en: "I have your reservation right here.",
+            pt: "Sua reserva está confirmada aqui.",
+            ph: "ai rév iór re-zer-vêi-chen ráit rír"
+          },
+          {
+            en: "Your flight to [destination] departs at [time].",
+            pt: "Seu voo para [destino] parte às [horário].",
+            ph: "iór fláit tu [destino] di-párts ét [horário]"
+          },
+          {
+            en: "May I take your luggage, please?",
+            pt: "Posso levar sua bagagem, por favor?",
+            ph: "mêi ai teik iór lá-guij, plíz"
+          },
+          {
+            en: "For flight safety, we need to weigh your luggage.",
+            pt: "Para segurança do voo, precisamos pesar sua bagagem.",
+            ph: "fór fláit sêif-ti, uí níd tu uêi iór lá-guij"
+          },
+          {
+            en: "Do you have any fragile or restricted items?",
+            pt: "O senhor tem algum item frágil ou restrito?",
+            ph: "du iú rév é-ni frá-jaiu ór ris-trík-tid ái-tems"
+          },
+          {
+            en: "Your luggage will be safely loaded onto the helicopter.",
+            pt: "Sua bagagem será acomodada com segurança no helicóptero.",
+            ph: "iór lá-guij uíl bi sêif-li lôu-did ón-tu dê ré-li-cóp-ter"
+          }
+        ]
+      },
+      {
+        id: "lounge",
+        title: "No lounge",
+        hint: "Hospitalidade, bebidas e conforto enquanto aguarda.",
+        items: [
+          {
+            en: "This way, please. Let me show you to our lounge.",
+            pt: "Por aqui, por favor. Vou levá-lo ao nosso lounge.",
+            ph: "dís uêi, plíz. lét mi chôu iú tu áuer láunj"
+          },
+          {
+            en: "Please, make yourself comfortable.",
+            pt: "Fique à vontade, por favor.",
+            ph: "plíz, meik iór-sélf cám-for-tabl"
+          },
+          {
+            en: "Would you like some water, coffee, or something to drink?",
+            pt: "Gostaria de água, café ou algo para beber?",
+            ph: "uúd iú láik sam uó-ter, có-fi, ór sám-thin tu drink"
+          },
+          {
+            en: "Would you like still or sparkling water?",
+            pt: "Prefere água sem gás ou com gás?",
+            ph: "uúd iú láik stil ór spár-klin uó-ter"
+          },
+          {
+            en: "Please help yourself to our snacks and refreshments.",
+            pt: "Fique à vontade para se servir de nossos snacks e bebidas.",
+            ph: "plíz rélp iór-sélf tu áuer snéks énd ri-fréch-ments"
+          },
+          {
+            en: "Here is our Wi-Fi network and password.",
+            pt: "Aqui estão a rede e a senha do nosso Wi-Fi.",
+            ph: "rír iz áuer uái-fái nét-uork énd pás-uord"
+          },
+          {
+            en: "The restroom is right over there.",
+            pt: "O banheiro fica logo ali.",
+            ph: "dê rést-rum iz ráit ôu-ver dér"
+          },
+          {
+            en: "We have phone chargers available if you need one.",
+            pt: "Temos carregadores de celular disponíveis, se precisar.",
+            ph: "uí rév fôun tchár-jers a-vêi-la-bl if iú níd uán"
+          }
+        ]
+      },
+      {
+        id: "embarque",
+        title: "Embarque",
+        hint: "Chamada, orientação de segurança e acesso ao helicóptero.",
+        items: [
+          {
+            en: "We will begin boarding in [5] minutes.",
+            pt: "Iniciaremos o embarque em [5] minutos.",
+            ph: "uí uíl bi-guín bór-din in [5] mí-nits"
+          },
+          {
+            en: "Your helicopter is ready for boarding.",
+            pt: "Seu helicóptero está pronto para embarque.",
+            ph: "iór ré-li-cóp-ter iz ré-di fór bór-din"
+          },
+          {
+            en: "Please follow me to the helipad.",
+            pt: "Por favor, acompanhe-me até o heliponto.",
+            ph: "plíz fó-lou mi tu dê rê-li-péd"
+          },
+          {
+            en: "Our pilot will give you a brief safety orientation.",
+            pt: "Nosso piloto fará uma breve orientação de segurança.",
+            ph: "áuer pái-lot uíl guív iú a brif sêif-ti o-ri-en-têi-chen"
+          },
+          {
+            en: "Please stay close to me near the aircraft.",
+            pt: "Por favor, permaneça próximo a mim perto da aeronave.",
+            ph: "plíz stêi clôus tu mi níer dê ér-créft"
+          },
+          {
+            en: "Please keep hats, scarves, and loose items secure.",
+            pt: "Por favor, segure chapéus, lenços e itens soltos.",
+            ph: "plíz kip réts, scárfs, énd lús ái-tems si-kiúr"
+          },
+          {
+            en: "Watch your step and your head as you board, please.",
+            pt: "Cuidado com o degrau e a cabeça ao embarcar, por favor.",
+            ph: "uótch iór stép énd iór réd éz iú bórd, plíz"
+          }
+        ]
+      },
+      {
+        id: "chegada",
+        title: "Chegada",
+        hint: "Recepção após o pouso e conexão com o motorista.",
+        items: [
+          {
+            en: "Welcome to [São Paulo]. I hope you had a pleasant flight.",
+            pt: "Bem-vindo a [São Paulo]. Espero que tenha tido um voo agradável.",
+            ph: "uél-cam tu [São Paulo]. ai rôup iú réd a plé-zent fláit"
+          },
+          {
+            en: "Please wait for my signal before exiting the helicopter.",
+            pt: "Por favor, aguarde meu sinal antes de sair do helicóptero.",
+            ph: "plíz uêit fór mai síg-nal bi-fór ék-si-tin dê ré-li-cóp-ter"
+          },
+          {
+            en: "Right this way, please. I will escort you inside.",
+            pt: "Por aqui, por favor. Vou acompanhá-lo para dentro.",
+            ph: "ráit dís uêi, plíz. ai uíl es-córt iú in-sáid"
+          },
+          {
+            en: "Your driver is waiting for you right outside.",
+            pt: "Seu motorista está aguardando logo lá fora.",
+            ph: "iór drái-ver iz uêi-tin fór iú ráit áut-sáid"
+          },
+          {
+            en: "Our team is bringing your luggage right now.",
+            pt: "Nossa equipe está trazendo sua bagagem agora mesmo.",
+            ph: "áuer tím iz brín-guin iór lá-guij ráit náu"
+          },
+          {
+            en: "Would you like to freshen up in the lounge before leaving?",
+            pt: "Gostaria de descansar um pouco no lounge antes de sair?",
+            ph: "uúd iú láik tu fré-chen áp in dê láunj bi-fór lí-vin"
+          }
+        ]
+      },
+      {
+        id: "imprevistos",
+        title: "Imprevistos",
+        hint: "Idioma, clima, atrasos e pedidos especiais.",
+        items: [
+          {
+            en: "Pardon me, could you repeat that, please?",
+            pt: "Perdão, poderia repetir, por favor?",
+            ph: "pár-dn mi, cúd iú ri-pít dét, plíz"
+          },
+          {
+            en: "Could you speak a little slower, please?",
+            pt: "Poderia falar um pouco mais devagar, por favor?",
+            ph: "cúd iú spík a lí-tl slôu-er, plíz"
+          },
+          {
+            en: "My English is limited, but I will do my best to help you.",
+            pt: "Meu inglês é limitado, mas farei o possível para ajudar.",
+            ph: "mai ín-glich iz lí-mi-tid, bát ai uíl du mai bést tu rélp iú"
+          },
+          {
+            en: "One moment, please. Let me check with our operations team.",
+            pt: "Um momento, por favor. Vou verificar com nossa equipe de operações.",
+            ph: "uán mô-ment, plíz. lét mi tchék uíz áuer o-pe-rêi-chens tím"
+          },
+          {
+            en: "Due to weather conditions, there is a slight delay for your safety.",
+            pt: "Devido às condições climáticas, há um pequeno atraso para sua segurança.",
+            ph: "diú tu ué-der con-dí-chens, dér iz a sláit di-lêi fór iór sêif-ti"
+          },
+          {
+            en: "I apologize for the delay. The new departure time is [time].",
+            pt: "Peço desculpas pelo atraso. O novo horário de partida é [horário].",
+            ph: "ai a-pó-lo-jaiz fór dê di-lêi. dê niú di-pár-tchur táim iz [horário]"
+          },
+          {
+            en: "I will keep you updated as soon as we have news.",
+            pt: "Vou mantê-lo atualizado assim que tivermos novidades.",
+            ph: "ai uíl kip iú ap-dêi-tid éz sun éz uí rév niúz"
+          }
+        ]
+      },
+      {
+        id: "despedida",
+        title: "Despedida",
+        hint: "Ao encerrar o atendimento ou liberar o voo.",
+        items: [
+          {
+            en: "Please do not forget your belongings.",
+            pt: "Por favor, não esqueça seus pertences.",
+            ph: "plíz du nót for-gét iór bi-lón-ins"
+          },
+          {
+            en: "Have a pleasant flight.",
+            pt: "Tenha um ótimo voo.",
+            ph: "rév a plé-zent fláit"
+          },
+          {
+            en: "It was a pleasure hosting you today.",
+            pt: "Foi um prazer recebê-lo hoje.",
+            ph: "it uóz a plé-jur rôus-tin iú tu-dêi"
+          },
+          {
+            en: "Thank you for flying with Revo.",
+            pt: "Obrigado por voar com a Revo.",
+            ph: "thénk iú fór flái-in uíz rê-vo"
+          },
+          {
+            en: "Safe travels, and we hope to see you again soon.",
+            pt: "Boa viagem, e esperamos vê-lo novamente em breve.",
+            ph: "seif tré-vels, énd uí rôup tu si iú a-guén sun"
+          }
+        ]
+      }
+    ];
+
+    const chipsEl = document.getElementById("chips");
+    const listEl = document.getElementById("list");
+    const overlayEl = document.getElementById("overlay");
+    const closeBtn = document.getElementById("close");
+    const bigEn = document.getElementById("bigEn");
+    const bigPt = document.getElementById("bigPt");
+    const bigPh = document.getElementById("bigPh");
+
+    let activeCategory = "todos";
+    let lastFocused = null;
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatSlots(text) {
+      return escapeHtml(text).replace(/(\[[^\]]+\])/g, '<span class="slot">$1</span>');
+    }
+
+    function renderChips() {
+      const filters = [
+        { id: "todos", label: "Todos" },
+        ...CATEGORIES.map(c => ({ id: c.id, label: c.title }))
+      ];
+
+      chipsEl.innerHTML = "";
+      for (const filter of filters) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.dataset.id = filter.id;
+        btn.textContent = filter.label;
+        btn.setAttribute("aria-pressed", String(filter.id === activeCategory));
+        btn.addEventListener("click", () => {
+          activeCategory = filter.id;
+          for (const chip of chipsEl.querySelectorAll(".chip")) {
+            chip.setAttribute("aria-pressed", String(chip.dataset.id === activeCategory));
+          }
+          renderList();
+        });
+        chipsEl.appendChild(btn);
+      }
+    }
+
+    function openOverlay(item, triggerEl) {
+      lastFocused = triggerEl || document.activeElement;
+      bigEn.innerHTML = formatSlots(item.en);
+      bigPt.innerHTML = formatSlots(item.pt);
+      bigPh.innerHTML = formatSlots(item.ph);
+      overlayEl.hidden = false;
+      document.body.style.overflow = "hidden";
+      closeBtn.focus();
+    }
+
+    function closeOverlay() {
+      if (overlayEl.hidden) return;
+      overlayEl.hidden = true;
+      document.body.style.overflow = "";
+      if (lastFocused && typeof lastFocused.focus === "function") {
+        lastFocused.focus();
+      }
+    }
+
+    function renderList() {
+      const visible = activeCategory === "todos"
+        ? CATEGORIES
+        : CATEGORIES.filter(c => c.id === activeCategory);
+
+      listEl.innerHTML = "";
+      for (const category of visible) {
+        const section = document.createElement("section");
+
+        const heading = document.createElement("h2");
+        heading.textContent = category.title;
+        section.appendChild(heading);
+
+        const hint = document.createElement("p");
+        hint.className = "hint";
+        hint.textContent = category.hint;
+        section.appendChild(hint);
+
+        const grid = document.createElement("div");
+        grid.className = "grid";
+
+        for (const item of category.items) {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "card";
+          card.innerHTML =
+            '<div class="en">' + formatSlots(item.en) + "</div>" +
+            '<div class="pt">' + formatSlots(item.pt) + "</div>" +
+            '<div class="ph">' + formatSlots(item.ph) + "</div>";
+          card.addEventListener("click", () => openOverlay(item, card));
+          grid.appendChild(card);
+        }
+
+        section.appendChild(grid);
+        listEl.appendChild(section);
+      }
+    }
+
+    closeBtn.addEventListener("click", closeOverlay);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeOverlay();
+    });
+
+    renderChips();
+    renderList();
+  </script>
+</body>
+</html>
